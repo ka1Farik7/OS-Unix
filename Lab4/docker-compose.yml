@@ -1,0 +1,21 @@
+services:
+  redis:
+    image: redis:7-alpine
+
+  api:
+    build: .
+    command: python -u api.py
+    ports:
+      - "5000:5000"
+    depends_on:
+      - redis
+    restart: on-failure
+
+  worker:
+    build: .
+    command: python -u worker.py
+    depends_on:
+      - redis
+    restart: on-failure
+    deploy:
+      replicas: 3
